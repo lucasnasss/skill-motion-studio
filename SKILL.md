@@ -10,7 +10,7 @@ metadata:
 
 # Motion Studio Pro
 
-Produza sempre um projeto JSON editável e um MP4 verificável. Selecione um modo: CREATE para criar do zero, EDIT para preservar e editar uma gravação, ou HYBRID para combinar filmagem, áudio, motion e 3D.
+Para curadoria manual local de fotografias e trechos, siga [galeria de curadoria](references/curadoria.md). Para produção de vídeo, entregue um projeto JSON editável e um MP4 verificável. Selecione CREATE para criar do zero, EDIT para editar uma gravação ou HYBRID para combinar materiais.
 
 ## Fluxo obrigatório
 

@@ -114,6 +114,16 @@ const runFfprobe = async (args, options = {}) => {
   }
 };
 
+const runFfmpeg = async (args, options = {}) => {
+  try {
+    return await runRemotion(['ffmpeg', ...args], options);
+  } catch (remotionError) {
+    if (!(await executableAvailable('ffmpeg'))) throw remotionError;
+    if (!options.quiet) console.warn('AVISO: FFmpeg do Remotion indisponível; usando o FFmpeg instalado no sistema.');
+    return run('ffmpeg', args, options);
+  }
+};
+
 const concurrencyArgs = (options) => (options.concurrency ? [`--concurrency=${options.concurrency}`] : []);
 
 const commonRenderArgs = (projectFile, output, options) => [
@@ -233,15 +243,15 @@ const inspectMediaCommand = async (inputFile, options = {}) => {
   let volumeAnalysisAvailable = false;
   if (media.hasAudio) {
     const silenceFilter = `silencedetect=noise=${noiseDb}dB:d=${minimumSilence}`;
-    const silenceResult = await runRemotion(
-      ['ffmpeg', '-hide_banner', '-nostats', '-i', input, '-vn', '-af', silenceFilter, '-f', 'null', '-'],
+    const silenceResult = await runFfmpeg(
+      ['-hide_banner', '-nostats', '-i', input, '-vn', '-af', silenceFilter, '-f', 'null', '-'],
       {capture: true, quiet: true},
     );
     const diagnostic = `${silenceResult.stdout}\n${silenceResult.stderr}`;
     silences = parseSilenceDetect(diagnostic, media.durationSeconds);
     try {
-      const volumeResult = await runRemotion(
-        ['ffmpeg', '-hide_banner', '-nostats', '-i', input, '-vn', '-af', 'volumedetect', '-f', 'null', '-'],
+      const volumeResult = await runFfmpeg(
+        ['-hide_banner', '-nostats', '-i', input, '-vn', '-af', 'volumedetect', '-f', 'null', '-'],
         {capture: true, quiet: true},
       );
       volume = parseVolumeDetect(`${volumeResult.stdout}\n${volumeResult.stderr}`);
@@ -380,8 +390,8 @@ const qualityCommand = async (projectFile, videoFile, options = {}) => {
   let blackSegments = [];
   let blackDetectionAvailable = true;
   try {
-    const blackResult = await runRemotion(
-      ['ffmpeg', '-hide_banner', '-nostats', '-i', path.resolve(videoFile), '-vf', 'blackdetect=d=0.3:pix_th=0.10', '-an', '-f', 'null', '-'],
+    const blackResult = await runFfmpeg(
+      ['-hide_banner', '-nostats', '-i', path.resolve(videoFile), '-vf', 'blackdetect=d=0.3:pix_th=0.10', '-an', '-f', 'null', '-'],
       {capture: true, quiet: true},
     );
     blackSegments = parseBlackDetect(`${blackResult.stdout}\n${blackResult.stderr}`);
@@ -438,10 +448,10 @@ const audioDuration = async (file) => {
 
 const normalizeAudioFile = async (source, target, {loudness = false} = {}) => {
   ensureParent(target);
-  const args = ['ffmpeg', '-y', '-hide_banner', '-i', source, '-vn'];
+  const args = ['-y', '-hide_banner', '-i', source, '-vn'];
   if (loudness) args.push('-af', 'loudnorm=I=-16:TP=-1.5:LRA=11');
   args.push('-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', target);
-  await runRemotion(args, {capture: true, quiet: true});
+  await runFfmpeg(args, {capture: true, quiet: true});
   if (!fs.existsSync(target) || fs.statSync(target).size < 1024) throw new Error(`Conversão PCM não produziu arquivo válido: ${target}`);
 };
 
@@ -635,8 +645,8 @@ const pipelineCommand = async (file, output, options) => {
 const normalizeAudioCommand = async (projectFile, videoFile) => {
   const target = path.resolve(videoFile);
   const temporary = `${target}.normalized.tmp.mp4`;
-  await runRemotion([
-    'ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', target,
+  await runFfmpeg([
+    '-hide_banner', '-loglevel', 'error', '-y', '-i', target,
     '-map', '0:v:0', '-map', '0:a:0?', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
     '-af', 'loudnorm=I=-16:LRA=11:TP=-1.5', temporary,
   ]);
@@ -670,7 +680,7 @@ const doctorCommand = async () => {
   });
   const template = readProject(path.join(ROOT, 'assets', 'project-template.json')).project;
   assertValidProject(template);
-  const ffmpeg = await runRemotion(['ffmpeg', '-version'], {capture: true, quiet: true});
+  const ffmpeg = await runFfmpeg(['-version'], {capture: true, quiet: true});
   const ffprobe = await runFfprobe(['-version'], {capture: true, quiet: true});
   console.log(`Node: ${process.versions.node}`);
   console.log(`Remotion: ${packageFiles[0].version} | CLI: ${packageFiles[1].version}`);

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trajetória da turma · MA 2026</title><link rel="stylesheet" href="/gallery.css"><script src="/gallery.js" defer></script></head>
+<body><header><b>Motion Studio</b><span>Curadoria local</span></header>
+<main><div class="mast"><div><small>MA 2026</small><h1>Trajetória da turma</h1><p>Dos primeiros anos à conclusão do Ensino Médio.</p></div><div id="summary" aria-live="polite"></div></div>
+<section aria-label="Filtros"><div class="filters">
+<label>Buscar<input id="search" type="search" placeholder="Arquivo, evento ou estudante"></label>
+<label>Formato<select id="format"><option value="photos">Todas as fotos</option><option value="">Fotos e vídeos</option></select></label>
+<label>Decisão<select id="decision"><option value="">Todas</option></select></label>
+<label>Turma<select id="cohort"><option value="">Todas</option></select></label>
+<label>Época<select id="era"><option value="">Todas</option></select></label>
+<button id="clear" class="plain">Limpar filtros</button></div></section>
+<div class="results"><button class="primary" id="reopen">Abrir álbum</button><span id="count" aria-live="polite">Carregando…</span></div>
+<div id="grid"></div><p id="message" role="status"></p></main>
+<dialog id="editor" aria-labelledby="albumTitle"><div class="bar"><div><small>MA 2026</small><h2 id="albumTitle">Álbum da turma</h2></div><div class="album-head"><span id="position"></span><button id="close">Ver miniaturas</button></div></div>
+<div class="viewer"><div id="stage"></div><div class="nav"><button id="prev" aria-label="Anterior (seta esquerda)">←</button><button id="next" aria-label="Próxima (seta direita)">→</button></div></div>
+<div class="album-controls"><span id="state"></span><button class="primary" id="approve" aria-keyshortcuts="A">✓ Aprovar <kbd>A</kbd></button><button id="reject" aria-keyshortcuts="R">× Rejeitar <kbd>R</kbd></button><button id="info" aria-expanded="false" aria-controls="form">Informações</button></div>
+<p id="notice" role="status"></p>
+<form id="form" hidden><small id="detailType"></small><h2 id="filename"></h2>
+<div id="clipControls"><div class="pair"><label>Início do trecho (s)<input id="start" type="number" min="0" step="any" required></label>
+<label>Fim do trecho (s)<input id="end" type="number" min="0" step="any" required></label></div>
+<div class="pair"><button type="button" id="preview">Ver do início</button><button type="button" id="advance">Próximos 12 s</button></div><p id="clipHint"></p>
+<label class="check"><input id="keep" type="checkbox">Preservar som original na montagem</label></div>
+<label>Época<input id="editEra" maxlength="240" list="epochs" placeholder="Ex.: anos iniciais"></label><datalist id="epochs"></datalist>
+<div id="epochChoices" class="choices" aria-label="Escolher época"></div>
+<label>Acontecimento<input id="event" list="events" maxlength="240" placeholder="Ex.: primeira excursão"></label><datalist id="events"></datalist>
+<div id="eventChoices" class="choices" aria-label="Escolher acontecimento"></div>
+<label>Estudantes · marcação manual<input id="students" maxlength="240" placeholder="Ex.: S01, S02"></label>
+<div class="pair"><label>Turma<select id="editCohort"></select></label><label>Decisão<select id="editDecision"></select></label></div>
+<p id="feedback" role="status"></p><button id="save" class="primary">Salvar informações</button></form></dialog>
+</body></html>
